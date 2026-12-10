@@ -7,10 +7,14 @@ const qmaidOrigin = (process.env.QMAID_ORIGIN || "https://aws-migration.d2fl852x
 const nextConfig = {
   // Q-Maid runs as its own app; serve it at /q-maid.
   async rewrites() {
-    return [
-      { source: "/q-maid", destination: `${qmaidOrigin}/q-maid` },
-      { source: "/q-maid/:path*", destination: `${qmaidOrigin}/q-maid/:path*` },
-    ];
+    // beforeFiles so in-app page loads (RSC requests) are forwarded before Vercel handles them.
+    return {
+      beforeFiles: [
+        { source: "/q-maid.rsc", destination: `${qmaidOrigin}/q-maid` },
+        { source: "/q-maid", destination: `${qmaidOrigin}/q-maid` },
+        { source: "/q-maid/:path*", destination: `${qmaidOrigin}/q-maid/:path*` },
+      ],
+    };
   },
 };
 
